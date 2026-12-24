@@ -378,6 +378,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../getting-started/createlogfile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating a log file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../getting-started/firstexperiment/" class="md-nav__link">
         
   
@@ -550,10 +578,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ppmgap" class="md-nav__link">
+  <a href="#mass-tolerance-ppm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ppmgap
+        Mass tolerance (ppm)
       
     </span>
   </a>
@@ -853,10 +881,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ppmgap" class="md-nav__link">
+  <a href="#mass-tolerance-ppm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ppmgap
+        Mass tolerance (ppm)
       
     </span>
   </a>
@@ -985,12 +1013,12 @@
 <td>Number of loaded files or source files in the experiment</td>
 </tr>
 <tr>
-<td>ppmgap</td>
+<td>Mass tolerance (ppm)</td>
 <td>Mass tolerance used for m/z matching, feature detection, and targeted extraction</td>
 </tr>
 <tr>
 <td>Scans per feature</td>
-<td>Minimum number of scans where a feature should be detected</td>
+<td>Minimum percentage of pooled scans containing a feature</td>
 </tr>
 <tr>
 <td>Analytes</td>
@@ -1030,19 +1058,18 @@
 <p>The <strong>Files</strong> field shows how many source files have been loaded into the experiment.</p>
 <p>In sequential mode, this usually corresponds to the number of samples, blanks, and QC files.</p>
 <p>In continuous mode, this refers to the number of source files, while each file may contain several detected sections.</p>
-<h2 id="ppmgap">ppmgap</h2>
-<p>The <strong>ppmgap</strong> field defines the mass tolerance in parts per million (ppm).</p>
+<h2 id="mass-tolerance-ppm">Mass tolerance (ppm)</h2>
+<p>The <strong>Mass tolerance (ppm)</strong> field (formerly <strong>ppmgap</strong>) defines how close two m/z values must be to match.</p>
 <p>This tolerance is used when matching observed m/z values to target m/z values. A smaller ppm value is stricter, while a larger value allows broader matching.</p>
 <h2 id="intensity-threshold">Intensity Threshold</h2>
-<p>The <strong>Intensity Threshold</strong> field defines the minimum intensity required for feature detection.
-Features below this threshold are ignored during feature finding. Increasing the threshold can remove low-intensity noise, while decreasing it can retain weaker signals.</p>
+<p>The <strong>Intensity Threshold</strong> field requires the mean intensity of the peaks assigned to a feature to exceed the threshold. It is not a minimum applied to each individual peak.</p>
 <h2 id="scans-per-feature">Scans per Feature</h2>
-<p>The <strong>Scans per feature</strong> field defines how many scans must contain a feature before it is considered detected.</p>
+<p>The <strong>Scans per feature</strong> field sets a minimum <strong>pooled scan detection frequency</strong>: the number of scans containing the feature divided by the total number of eligible scans. A scan is counted once per feature, even if it contributes more than one peak.</p>
 <p>Higher values make feature detection stricter and can reduce noise. Lower values allow features that appear in fewer scans to be retained.</p>
 <p>This setting is especially relevant for continuous or section-based data, where a feature may appear only within part of a section.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Only scans contained in sample classes are considered. This means that scans in any section labeled as <code>qc</code> or <code>blank</code> will be ignored</p>
+<p>Only scans from included sample sections contribute. QC, blank and log-excluded sections do not contribute. This is not an average of per-sample percentages, so samples with more scans contribute more to the denominator. The Sample Filter separately measures occurrence across sample summaries.</p>
 </div>
 <h2 id="class">Class</h2>
 <p>Filters the Sample dropdown to only show the sections corresponding to the selected class. For example, selecting the "QC" class will only show the sections labeled as QC in the sample dropdown.</p>

@@ -378,6 +378,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../getting-started/createlogfile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating a log file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../getting-started/firstexperiment/" class="md-nav__link">
         
   
@@ -678,6 +706,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mz-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        m/z range
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maximum-intensity-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maximum intensity filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#qc-cv-filtering" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -952,6 +1002,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mz-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        m/z range
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maximum-intensity-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maximum intensity filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#qc-cv-filtering" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1101,7 +1173,7 @@
 </tr>
 <tr>
 <td>QC Drift Correction</td>
-<td>Corrects instrumental drift by normalizing features to loess-regressed QC intensities</td>
+<td>Fits a trend to QC intensities to correct feature-specific drift</td>
 </tr>
 <tr>
 <td>Blank Filter</td>
@@ -1126,6 +1198,10 @@
 <tr>
 <td>Exclusion List</td>
 <td>Removes user-specified m/z values</td>
+</tr>
+<tr>
+<td>m/z range</td>
+<td>Keeps features inside the selected inclusive m/z interval</td>
 </tr>
 <tr>
 <td>Export Intensities as</td>
@@ -1157,7 +1233,7 @@
 <tbody>
 <tr>
 <td>None</td>
-<td>No normalization is applied</td>
+<td>No TIC scaling; QC drift correction can still be enabled</td>
 </tr>
 <tr>
 <td>TIC</td>
@@ -1169,9 +1245,10 @@
 </tr>
 </tbody>
 </table>
-<p>Use <strong>None</strong> when you want to export the summarized raw intensities.</p>
+<p>Use <strong>None</strong> with QC drift correction and internal-standard normalization off when you want the summarized intensities without normalization.</p>
 <p>Use <strong>TIC</strong> when you want to correct for differences in total signal between samples or sections.</p>
-<p>Use <strong>Targeted TIC</strong> when you want normalization to be based only on the features in the current analyte or m/z list.</p>
+<p>For sample summaries, DIP_IT divides the analyte summary by the <strong>sum of the TIC values in that same section</strong> for the selected scan filter. In <strong>Integral</strong> mode, this is the sum of the analyte intensities divided by the sum of the TIC. In <strong>Average</strong> or <strong>Median</strong> mode, the numerator changes, but the TIC denominator is still a sum. For example, an analyte sum of 200 and a TIC sum of 2,000 give 0.1. No cross-section average TIC or scan-by-scan division is used for this calculation.</p>
+<p><strong>Targeted TIC</strong> uses the sum of the feature summaries for that section rather than the instrument TIC. The m/z range filter limits the reported features, not the normalization denominator.</p>
 <h2 id="internal-standard-normalization">Internal standard normalization</h2>
 <p>Internal standard normalization divides feature intensities by the signal of a selected reference m/z.</p>
 <table>
@@ -1207,14 +1284,15 @@
 <p>The m/z value is used to find the internal standard feature. The normalization uses the internal standard signal, not the m/z number itself.</p>
 </div>
 <h2 id="qc-drift-correction">QC Drift Correction</h2>
-<p>Due to instrumental variation, feature intensities may gradually decrease or fluctuate throughout an analytical run. The <strong>QC Drift Correction</strong> option compensates for these changes by fitting a LOESS curve to the QC sample intensities as a function of injection order and normalizing each feature against the fitted trend. The trend of the selected m/z feature can be plotted by pressing the <strong>plot</strong> button. </p>
-<p>The span parameter determines the window size of the loess-model, which affects if the regression should be more global or local in respect to the QC points. For example, a span of 0.5 will use a window size corresponding to 50% of all QC values. A good default value is 0.75. Otherwise, the trend may start to overfit to the QC-values.</p>
-<p>The Median Rescaling option scales the normalized feature intensity by the median QC value. This is useful for comparing feature intensities before and after normalization, as well as keeping the intensity scale as close to original as possible.</p>
+<p><strong>QC Drift Correction</strong> fits a LOWESS curve to each feature's included QC intensities in injection or section order. It divides sample and QC intensities by the fitted trend at the corresponding position. A feature needs at least five included QC values with finite intensities for a fit; without a usable trend, the preceding intensities are retained.</p>
+<p>The <strong>Span</strong> controls how local the fit is. With a span of 0.5, the smoother uses roughly half the QC points in each local fit. A smaller span lets the curve follow faster changes but may also follow noise.</p>
+<p>With <strong>TIC</strong> or <strong>Targeted TIC</strong>, DIP_IT first normalizes both samples and QCs, then fits the drift curve on those normalized QC values. With <strong>None</strong>, QC drift correction can run on its own. <strong>Median Rescaling</strong> multiplies the corrected ratios by the median QC intensity from before the drift fit. With TIC enabled, that median is on the TIC-normalized scale.</p>
+<p>Select an m/z and click <strong>Plot</strong> in the QC panel. The left panel shows intensities before drift correction, the QC points, and the fitted curve. The right panel shows corrected values and reports the QC CV again. With Median Rescaling off, a ratio of 1 means the intensity matched the fitted trend. These are section summaries: toggling QC correction does not change the scan-by-scan chronogram.</p>
 <p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="../../img/features/qc_0%2C75_span.png" data-desc-position="bottom"><img alt="" src="../../img/features/qc_0%2C75_span.png"></a></p>
 <figure>
 <p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="../../img/features/qc_0.5_span.png" data-desc-position="bottom"><img alt="" src="../../img/features/qc_0.5_span.png"></a></p>
 <figcaption>
-<p>Two LOESS-regression plots showing the effects of a span of 0.75 (top) versus 0.5 (bottom). It can be seen that a lower span causes the trend to fit more closely to the QC values. </p>
+<p>QC drift plots with a span of 0.75 (top) and 0.5 (bottom). The smaller span follows the QC values more closely.</p>
 </figcaption>
 </figure>
 <h2 id="blank-filter">Blank filter</h2>
@@ -1277,7 +1355,12 @@
 </tbody>
 </table>
 <p>This filter is useful for removing features that occur only rarely or appear in too few samples to be useful for downstream analysis.</p>
-<p>For example, if <code>Sample %</code> is set to <code>50</code>, a feature must be detected in at least half of the selected sample sections to pass.</p>
+<p>For example, if <code>Sample %</code> is set to <code>50</code>, a feature must have a positive summarized intensity in at least half of the included sample sections to pass. Blank, QC and log-excluded sections do not count. This filter runs before blank subtraction and normalization; it does not reapply mass tolerance, scan occurrence or detection intensity thresholds to each sample.</p>
+<h2 id="mz-range">m/z range</h2>
+<p>Enable <strong>m/z range</strong> and enter the lower and upper m/z bounds, for example 400 and 1000. Both endpoints are included. The range filters the feature list and processed exports and plots without changing the scans, peak extraction or TIC denominator.</p>
+<h2 id="maximum-intensity-filter">Maximum intensity filter</h2>
+<p>This filter sets an upper limit on each feature's <strong>mean intensity across samples</strong>. DIP_IT first averages the raw scan intensities within each sample or section, including zero values, then averages those sample means with equal weight. A sample with more scans does not receive extra weight. Blank, QC, and log-excluded sections do not contribute; missing or nonfinite measurements are ignored.</p>
+<p>For example, sample means of <code>100</code> and <code>300</code> give an across-sample mean of <code>200</code>. The feature passes an upper limit of <code>250</code>, even though one sample has a higher intensity. A mean exactly equal to the limit is retained. The filter uses raw intensities before blank subtraction and normalization, independently of the export summary method.</p>
 <h2 id="qc-cv-filtering">QC CV filtering</h2>
 <p>The <strong>QC CV Filtering</strong> option removes features with high variation across QC samples.</p>
 <table>
@@ -1324,11 +1407,11 @@
 </tr>
 </tbody>
 </table>
-<p>This filter is mainly intended for Thermo <code>.RAW</code> workflows where signal-to-noise information is available from the raw file.</p>
-<p>Features with median S/N below the selected threshold are removed from the active feature list.</p>
+<p>This filter is available for Thermo RAW scan filters with FTMS S/N metadata. Intensity-only scan filters, such as ITMS MS/MS, can still be used with <strong>Find Peaks</strong> and exported with an intensity summary, but they do not have S/N filtering or S/N export.</p>
+<p>DIP_IT takes one S/N value per feature per scan, from the closest m/z peak within the mass tolerance. It then takes the median across scans within each section, ignoring non-detections and nonpositive S/N values. For filtering, it compares the median of those section values across included non-blank, non-QC samples with the threshold.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Signal-to-noise filtering is a quality filter. It should not be confused with exporting intensities as signal-to-noise ratios.</p>
+<p>S/N and sample occurrence answer different questions. A feature can have high S/N when detected but still appear in very few samples. Use the <strong>Sample Filter</strong> to require wider occurrence. You can apply the S/N filter and export intensities without choosing the separate S/N export format.</p>
 </div>
 <h2 id="blank-subtraction">Blank subtraction</h2>
 <p><strong>Blank Subtraction</strong> subtracts the blank signal from non-blank samples or sections.</p>
@@ -1396,7 +1479,7 @@
 </tr>
 <tr>
 <td>Signal-to-noise ratio</td>
-<td>Exports S/N summaries instead of intensity values</td>
+<td>Writes the median S/N per feature and section instead of intensity values</td>
 </tr>
 </tbody>
 </table>
@@ -1427,13 +1510,13 @@
 </tr>
 </tbody>
 </table>
-<p>The exported features reflect the currently active filters. If filters remove features from the m/z list, those features are not included in the export.</p>
+<p>The exported features reflect the active filters. Only included sample and section columns are written, including in the S/N and removed-peaks exports. In the main feature CSV, the m/z column is formatted to four decimal places; intensities are not rounded to four decimals.</p>
 <h2 id="isomerisobar-grouping">Isomer/Isobar grouping</h2>
 <p>The <strong>Isomer/Isobar Grouping</strong> option is intended for grouping features that may represent the same nominal mass, overlapping m/z values, or ambiguous feature assignments.</p>
 <p>Use this option when features are difficult to distinguish by m/z alone and should be reported together or flagged during export.</p>
 <h2 id="metaboanalyst-export">MetaboAnalyst export</h2>
 <p>The <strong>MetaboAnalyst Export</strong> option writes the feature table in a format suitable for upload to MetaboAnalyst.</p>
-<p>The MetaboAnalyst export includes sample names, class labels, feature names, and intensity values in the expected layout.</p>
+<p>The MetaboAnalyst export puts sample names in the first row and class labels in the second row, matching the intensity columns to the included log rows. A blank sample name falls back to the exported column name. A sample-column count that does not match the metadata is reported as an error instead of silently shifting the labels.</p>
 <p>When annotations are available, they can be used as feature names. Otherwise, DIP_IT can use m/z-based feature labels.</p>
 <h2 id="example-workflow">Example workflow</h2>
 <p>Example of a typical workflow can be:</p>

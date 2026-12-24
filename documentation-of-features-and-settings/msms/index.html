@@ -376,6 +376,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../getting-started/createlogfile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating a log file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../getting-started/firstexperiment/" class="md-nav__link">
         
   
@@ -664,6 +692,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#exporting-fragment-intensities-across-samples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exporting fragment intensities across samples
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#msms-spectrum-viewer" class="md-nav__link">
@@ -1084,6 +1123,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#exporting-fragment-intensities-across-samples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exporting fragment intensities across samples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#msms-spectrum-viewer" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1477,6 +1527,14 @@
 
 
 <h1 id="msms-annotation-and-spectrum-tools">MS/MS annotation and spectrum tools</h1>
+<h2 id="exporting-fragment-intensities-across-samples">Exporting fragment intensities across samples</h2>
+<p>Use the main DIP_IT window for a table of MS/MS fragment intensities across sample sections:</p>
+<ol>
+<li>Load the sample log, then select the MS2 filter for the precursor or acquisition you want to inspect using the main <strong>Scan Filter</strong> dropdown.</li>
+<li>Run <strong>Find Peaks</strong> in untargeted mode (with no analyte list active). DIP_IT groups fragment peaks across the included sample scans of that filter using the configured mass tolerance, scan occurrence, and intensity thresholds.</li>
+<li>In <strong>Feature Processing</strong>, choose an intensity summary such as <strong>Integral</strong> and click <strong>Export as CSV</strong>. The output has one row per retained fragment m/z and one intensity column per included sample or section. A section with no scans of that filter does not borrow a scan from another section.</li>
+</ol>
+<p>An ITMS filter can contain fragment intensities without RAW S/N metadata. For those filters, <strong>S/N Filter</strong> and the <strong>Signal-to-noise ratio</strong> export are unavailable, but intensity export still works. Use the <a href="#msms-spectrum-viewer">Spectrum Viewer</a> for individual scans, averaged spectra, or a library search instead of a sample-by-fragment table.</p>
 <h2 id="msms-spectrum-viewer">MS/MS spectrum viewer</h2>
 <p>The <strong>MS/MS Spectrum Viewer</strong> is used to inspect tandem mass spectra from loaded raw or mzML data. It is useful for checking individual MS/MS scans, comparing scan filters, averaging repeated spectra, and running database searches from the selected spectrum.</p>
 <figure>
@@ -1508,6 +1566,7 @@
 <h3 id="opening-the-viewer">Opening the viewer</h3>
 <p>Open the viewer from the "Spectrum Viewer" button in the MS/MS Annotation panel after loading a file that contains MS/MS scans.</p>
 <p>The viewer uses the currently selected scan filter when possible. If a scan filter contains only one scan, or if all scans should be inspected together, the viewer can show <strong>All scans</strong>.</p>
+<p>When a loaded log contains an <code>include</code> column, sections with a blank cell are excluded from browsing, averaging, spectrum export, and database searches. With raw section boundaries, scan selection also skips background between samples. The TIC retains the surrounding background so included peaks keep their full shape. Consecutively excluded sample sections appear as one continuous gap, including the background between them. Displayed background does not contribute to spectrum averaging or searches. Original retention times and raw scan numbers are preserved. The viewer uses <code>rawStartScan</code> and <code>rawEndScan</code> to apply the same sample boundaries to MS1 and interleaved MS/MS scans. Older logs without an <code>include</code> column include every defined section. Without raw section boundaries, the viewer retains whole-file browsing. After changing the log, reload it and reopen the viewer.</p>
 <h3 id="scan-filter-selection">Scan filter selection</h3>
 <p>The scan filter dropdown controls which scans are shown in the viewer.</p>
 <p>Selecting a scan filter updates the TIC plot and the spectrum plot to only use scans from that filter. </p>
@@ -1524,7 +1583,7 @@
 <p>The <strong>Copy Spectrum</strong> button copies the currently displayed spectrum as a tab-delimited table with m/z and intensity columns.</p>
 <p>The <strong>Export Spectrum</strong> button saves the currently displayed spectrum to a .csv file.</p>
 <h3 id="averaging-spectra">Averaging spectra</h3>
-<p>The <strong>Average Spectrum</strong> button averages spectra from the selected scan filter or selected scan range.</p>
+<p>The <strong>Average Spectrum</strong> button asks whether to average the <strong>Currently selected sample</strong> (the default) or <strong>All samples</strong>. Both choices use the selected scan filter in the current file and exclude sections whose log <code>include</code> cell is blank. With section metadata, <strong>All samples</strong> averages the included sample sections and leaves out background scans between them. Select an individual scan within a sample before choosing the current-sample option. Without section metadata, the current file is treated as one sample.</p>
 <p>When averaging, DIP_IT aligns peaks across scans using the current average tolerance:</p>
 <table>
 <thead>
@@ -1553,7 +1612,7 @@
 </figure>
 <h3 id="mouse-selection-over-scans">Mouse selection over scans</h3>
 <p>Click and drag across the TIC plot to select a scan range.</p>
-<p>After selecting a range, DIP_IT averages the spectra from scans inside that retention-time region. The lower spectrum plot updates to show the averaged spectrum.</p>
+<p>After selecting a range, DIP_IT averages spectra from the included sample sections inside that retention-time region. Background scans and excluded sections do not contribute, even if the drag starts or ends outside a sample. The displayed start and end markers identify the first and last contributing sample scans. Clicking background or an excluded section leaves the current spectrum or average unchanged. Without section metadata, the current file is treated as one sample. The lower spectrum plot updates to show the averaged spectrum.</p>
 <p>This is useful when:</p>
 <ul>
 <li>several repeated MS/MS scans were acquired for the same scan filter</li>

@@ -378,6 +378,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../getting-started/createlogfile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating a log file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../getting-started/firstexperiment/" class="md-nav__link">
         
   
@@ -935,13 +963,13 @@
 <h2 id="set-by-acquisition-times">Set by Acquisition Times</h2>
 <p>The <strong>Set by Acquisition Times</strong> option allows sections to be defined using acquisition time. </p>
 <p>When this method is used, DIP_IT detects sections by identifying scan ranges that are within the acquisition-times for each section. Scans outside the retention time ranges are ignored for analysis.</p>
-<p>The input is a <code>.CSV</code> or <code>.xlsx</code> file, where each row is a section and column one and two are the start and end acqusition times of the section.</p>
-<p>The example below shows how to define three sections:</p>
+<p>The input is a <code>.csv</code> or <code>.xlsx</code> file. For a continuous experiment, load the log first, then supply numeric <code>startRT</code> and <code>endRT</code> columns in minutes. Enter one interval per log section in log order, including excluded sections. Use the times relative to each source file, and do not give two sections the same scan.</p>
+<p>The specified time ranges override automatic boundaries and are mapped to the active scan filter. They keep the existing sample names and include flags. A section with no scans of the active filter stays empty. Use <strong>Upload</strong> again to replace the ranges or choose <strong>Use automatic</strong>. Loading another log also resets manual time ranges.</p>
 <table>
 <thead>
 <tr>
-<th>Start time</th>
-<th>End time</th>
+<th>startRT</th>
+<th>endRT</th>
 </tr>
 </thead>
 <tbody>
@@ -966,7 +994,7 @@
 <p>Example: if <code>Minimum Consecutive Scans = 5</code>, a detected region must contain at least 5 consecutive scans to be accepted as a section.</p>
 <h2 id="set-by-base-peak-intensity">Set by base peak intensity</h2>
 <p>The <strong>Set by base peak intensity</strong> option switches section detection from injection-time-based detection to intensity-based detection.</p>
-<p>When enabled, DIP_IT detects sections using the base peak of the TIC intensity trace. This can be useful if some datasets have a constant injection time across the whole experiment.</p>
+<p>When enabled, DIP_IT identifies sections using a percentage of the maximum value of the MS1 TIC trace when MS1 is available. The <strong>Base peak %</strong> label refers to this maximum TIC value, not to the most intense ion within each spectrum. DIP_IT maps the resulting section boundaries to the scan filter you analyze, including MS2.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>To detect sections by base peak intensity, the option <strong>must be enabled</strong> while creating and loading the log file. Otherwise the sections in the log file will be created and loaded with respect to the injection time.</p>
@@ -975,6 +1003,7 @@
 <p>The <strong>Base peak %</strong> field defines the threshold used for determining what constitutes a section.</p>
 <p>The value is interpreted as a percentage of the maximum intensity in the TIC intensity trace.</p>
 <p>Example: if <code>Base peak % = 10</code>, DIP_IT identifies section scans where the intensity trace is above 10% of its maximum value.</p>
+<p>Use the same threshold, minimum scan count, and scan shift settings when creating and loading a log. You can change the settings and run <strong>Find Peaks</strong> again, but check that the new boundaries still correspond to the same samples even if the count is unchanged. If the count changes, DIP_IT stops and warns you. Restore the previous settings, create a new log, or use explicit time ranges for the existing log rows. Do not delete excluded rows to force the counts to match.</p>
 
 
 

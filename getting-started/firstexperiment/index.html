@@ -8,7 +8,7 @@
         <link rel="canonical" href="https://mydomain.org/mysite/getting-started/firstexperiment/">
       
       
-        <link rel="prev" href="../installation/">
+        <link rel="prev" href="../createlogfile/">
       
       
         <link rel="next" href="../../documentation-of-features-and-settings/generalparameters/">
@@ -363,6 +363,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../createlogfile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating a log file
   
 
     
@@ -1065,7 +1093,7 @@
 <p>For either of these modes, the application requires a log file in the <code>.CSV</code> or <code>.xlsx</code> that specifies which files to load, and the class label for each section/file, such as sample, blank or QC. </p>
 <p>For tageted analysis, an analyte list is needed where the first column is the m/z of interest, and the second column is its corresponding annotation. </p>
 <h2 id="creating-a-log-file">Creating a log file</h2>
-<p>To create a log file, open the <strong>Create log file</strong> button in and select a folder containing either <code>.RAW</code> or <code>.mzML</code> files.</p>
+<p>Click <strong>Create Log File</strong> and select a folder containing Thermo RAW or mzML files. For continuous data, set the detection threshold, minimum scan count, and any scan shifts before creating the log.</p>
 <p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="../../img/getting-started/createlogfile.png" data-desc-position="bottom"><img alt="Create log file" src="../../img/getting-started/createlogfile.png" width="200px"></a></p>
 <p>The log file tells DIP_IT which files should be loaded and how they should be interpreted. Each entry should describe:</p>
 <table>
@@ -1077,7 +1105,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>file_dir</code></td>
+<td><code>file.dir</code></td>
 <td>Full path to the <code>.mzML</code> or <code>.RAW</code> file</td>
 </tr>
 <tr>
@@ -1088,10 +1116,14 @@
 <td><code>class</code></td>
 <td>Class label, such as <code>sample</code>, <code>blank</code>, or <code>qc</code></td>
 </tr>
+<tr>
+<td><code>include</code></td>
+<td>Keep <code>x</code> to include the section; clear the cell to exclude it without deleting the row</td>
+</tr>
 </tbody>
 </table>
-<p>The application automatically fills the <code>file_dir</code> and <code>sample</code> entries based on the file path and file name.</p>
-<p>For sequential experiments, each row usually corresponds to one file. For continuous experiments, one file can contain several sections. In that case, DIP_IT can detect the sections based on their injection time and expand the log file information so each detected section receives a sample name and class row.</p>
+<p>The application automatically fills the <code>file.dir</code> and <code>sample</code> entries based on the file path and file name.</p>
+<p>For sequential experiments, each row usually corresponds to one file. For continuous experiments, each row corresponds to a sample section within a file. DIP_IT normally finds sections from the MS1 TIC; injection time is an alternative. See <a href="../createlogfile/">Creating a log file</a> for how to exclude sections without changing the order of the log.</p>
 <p>Common class labels are:</p>
 <table>
 <thead>
@@ -1156,7 +1188,7 @@
 <table>
 <thead>
 <tr>
-<th>file_dir</th>
+<th>file.dir</th>
 <th>sample</th>
 <th>class</th>
 </tr>
@@ -1187,7 +1219,7 @@
 <p class="cyan-text">Sequential mode is usually appropriate when the acqusition saved one file per sample.</p>
 <h3 class="green-header" id="continuous-experiments">Continuous experiments</h3>
 <p class="green-text">Use continuous mode when one file contains several acquisition sections. This can occur when multiple sample injections or sample regions are acquired inside the same <code>.RAW</code> or <code>.mzML</code> file.</p>
-<p class="green-text">In continuous mode, DIP_IT detects sections and stores the scan interval for each section, instead of considering each file its own section.</p>
+<p class="green-text">In continuous mode, DIP_IT detects a scan interval for each section. If you already know the start and end times, you can <a href="../../documentation-of-features-and-settings/sectiondefinition/#set-by-acquisition-times">upload those ranges</a> after loading the log.</p>
 <figure>
 <p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="../../img/getting-started/continuous.png" data-desc-position="bottom"><img alt="Image" src="../../img/getting-started/continuous.png"></a></p>
 <figcaption>
@@ -1277,6 +1309,10 @@
 <td>Exclusion list</td>
 <td>Removes m/z values supplied by the user</td>
 </tr>
+<tr>
+<td>m/z range</td>
+<td>Keeps features between the minimum and maximum m/z, including both bounds</td>
+</tr>
 </tbody>
 </table>
 <p>Filters are applied to the active feature list. If a filter is disabled, the feature list is rebuilt without that filter, so removed features can appear again.</p>
@@ -1314,6 +1350,7 @@
 </tbody>
 </table>
 <p>Internal standard normalization requires an internal standard m/z value. DIP_IT finds the closest matching feature within the selected ppm tolerance and uses it as the reference signal.</p>
+<p><strong>QC Drift Correction</strong> is a separate option. It can be used on its own or after <strong>TIC</strong> or <strong>Targeted TIC</strong>. Use <strong>Plot</strong> in the QC panel to compare section intensities before and after the correction.</p>
 <h3 id="exporting-a-csv-file">Exporting a CSV file</h3>
 <p>When the feature list, filters, intensity summary, and normalization settings are correct, press the CSV export button.</p>
 <p>The exported file contains one row per retained m/z feature. The first columns usually describe the feature, followed by one intensity column per sample or section.</p>
@@ -1340,7 +1377,7 @@
 </tr>
 </tbody>
 </table>
-<p>The exact sample column names depend on the loaded log file. If sample names are available, they are used in the export.</p>
+<p>Only included samples or sections are written. The exact column names depend on the loaded log and acquisition mode.</p>
 <h3 id="metaboanalyst-export">MetaboAnalyst export</h3>
 <p>If the MetaboAnalyst export option is enabled, DIP_IT writes the table in a format that can be imported into MetaboAnalyst.</p>
 <p>This export includes:</p>
@@ -1351,6 +1388,7 @@
 <li>intensity values</li>
 </ul>
 <p>When annotations are available, they are used as feature labels. Otherwise, m/z-based labels are used.</p>
+<p>The sample and class labels come from the included log rows, matched to the exported intensity columns.</p>
 <h3 id="after-export">After export</h3>
 <p>Hopefully, you have now successfully been able to export a feature list! Also, within DIP_IT, the same filtered feature set can be used for PCA, volcano plots, ANOVA, heatmaps, correlation heatmaps, dendrograms, targeted adduct search, and isotopologue detection. See more info about this in the feature documentation page.</p>
 

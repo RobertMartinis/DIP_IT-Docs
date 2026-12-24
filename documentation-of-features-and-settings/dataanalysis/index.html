@@ -378,6 +378,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../getting-started/createlogfile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating a log file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../getting-started/firstexperiment/" class="md-nav__link">
         
   
@@ -677,6 +705,17 @@
     <span class="md-ellipsis">
       
         Preprocessing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#missing-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing values
       
     </span>
   </a>
@@ -1074,6 +1113,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#missing-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#log-transform" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1410,7 +1460,7 @@
 </tbody>
 </table>
 <h2 id="normalization">Normalization</h2>
-<p>The <strong>Normalization</strong> section controls whether feature intensities are normalized before data analysis.</p>
+<p>Data Analysis uses the normalization and <strong>QC Drift Correction</strong> settings from <a href="../featureprocessing/#normalization">Feature Processing</a>. The <strong>Section Intensity</strong> dropdown controls the scan summary before those settings are applied.</p>
 <table>
 <thead>
 <tr>
@@ -1421,7 +1471,7 @@
 <tbody>
 <tr>
 <td>None</td>
-<td>Uses the summarized intensities directly</td>
+<td>Applies no TIC scaling; QC drift correction can still be enabled</td>
 </tr>
 <tr>
 <td>TIC</td>
@@ -1433,20 +1483,20 @@
 </tr>
 </tbody>
 </table>
-<p>Use <strong>None</strong> when you want to inspect the processed intensities without additional scaling.</p>
+<p>When both TIC normalization and QC drift correction are enabled, TIC normalization comes first.</p>
 <p>Use <strong>TIC</strong> or <strong>Targeted TIC</strong> when you want to reduce differences caused by total signal variation between samples or sections.</p>
 <h2 id="group-selection">Group selection</h2>
 <p>The <strong>Group 1</strong> and <strong>Group 2</strong> dropdowns select which sample classes should be compared.</p>
 <p>These groups are used for two-group analyses such as:</p>
 <ul>
-<li>Anova</li>
+<li>t-test</li>
 <li>Volcano Plot</li>
 </ul>
 <p>The available group names come from the <code>class</code> column in the log file.</p>
 <p>For example, if the log file contains classes named <code>control</code> and <code>treated</code>, these can be selected as Group 1 and Group 2.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>PCA, heatmap, correlation heatmap, dendrogram, and ANOVA can use more than two groups. The group selectors are mainly important for two-group methods.</p>
+<p>PCA and PCA with K-means offer a separate multi-select list with all included sample classes selected initially. For example, keep five experimental classes selected and enable <strong>Include QC</strong> to plot all five plus QC. Log-excluded sections cannot be added back through this selector. Heatmap, correlation heatmap, dendrogram, and ANOVA can also use more than two groups.</p>
 </div>
 <h2 id="preprocessing">Preprocessing</h2>
 <p>The <strong>Preprocessing</strong> section controls transformations applied before analysis.</p>
@@ -1478,8 +1528,16 @@
 <td>Include blanks</td>
 <td>Includes blank samples in the analysis</td>
 </tr>
+<tr>
+<td>KNN imputation</td>
+<td>Off by default. When enabled, uses up to five neighboring samples before transformation</td>
+</tr>
 </tbody>
 </table>
+<h2 id="missing-values">Missing values</h2>
+<p>With <strong>KNN imputation</strong> off, non-detections remain zero for analysis, and <code>log2(1 + intensity)</code> is defined at zero. With KNN on, DIP_IT treats zeros and invalid intensities as missing and calls <a href="https://www.mathworks.com/help/bioinfo/ref/knnimpute.html">MATLAB's <code>knnimpute</code></a> from Bioinformatics Toolbox. For each missing value, it uses a distance-weighted average of the available values from up to five nearest samples. Distances are standardized and calculated from features measured in every selected sample.</p>
+<p>If no feature is measured in every selected sample, DIP_IT warns and uses the median of each feature's positive measurements instead. Features with no positive measurements are left at zero.</p>
+<p>This runs after sample selection and normalization and before log transformation or autoscaling. It does not change peak detection, the sample occurrence filter or the ordinary Feature Processing CSV. Use it for likely non-detections, not when a feature may genuinely be absent from a group.</p>
 <h2 id="log-transform">Log transform</h2>
 <p>The <strong>Log transform</strong> option applies a logarithmic transformation before analysis.</p>
 <p>This is useful when intensity values span several orders of magnitude. Log transformation reduces the dominance of very high-intensity features and can make group differences easier to visualize.</p>
@@ -1502,8 +1560,7 @@
 <p>Use <strong>Include QC</strong> when you want to inspect QC clustering or reproducibility.</p>
 <p>Use <strong>Include blanks</strong> when you want to see how blank samples relate to biological or experimental samples.</p>
 <h2 id="export-features">Export features</h2>
-<p>The <strong>Export Features</strong> button can be used to export the feature table used for analysis.</p>
-<p>This is useful when you want to inspect the exact matrix behind the plot or use the processed data in another program.</p>
+<p><strong>Export Features</strong> writes the retained m/z features using the analysis summary, normalization, and preprocessing settings. It exports all included experimental classes, plus QC or blanks if enabled; it does not reuse the class subset from the PCA dialog. Use <strong>Export results</strong> to save the results of a particular plot.</p>
 <h2 id="section-intensity">Section intensity</h2>
 <p>The <strong>Section Intensity</strong> dropdown selects how scan-level intensities are summarized before analysis.</p>
 <p>Common options include:</p>
@@ -1587,6 +1644,7 @@
 </figcaption>
 </figure>
 <p>PCA shows the main directions of variation in the data.</p>
+<p>An m/z range filter changes which features enter PCA, not the axes of the scores plot. The axes remain principal components (for example PC1 and PC2).</p>
 <p>Each point represents a sample or section. Samples that appear close together have similar feature intensity profiles, while samples far apart are more different.</p>
 <p>The percentage shown on each axis indicates how much of the total variance is explained by that principal component.</p>
 <p>PCA is useful for:</p>

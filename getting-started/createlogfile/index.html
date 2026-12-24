@@ -8,6 +8,10 @@
         <link rel="canonical" href="https://mydomain.org/mysite/getting-started/createlogfile/">
       
       
+        <link rel="prev" href="../installation/">
+      
+      
+        <link rel="next" href="../firstexperiment/">
       
       
         
@@ -191,10 +195,12 @@
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
+      <li class="md-tabs__item md-tabs__item--active">
         <a href="../installation/" class="md-tabs__link">
           
   
@@ -291,24 +297,29 @@
       
   
   
+    
   
   
+  
     
     
     
     
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
             
   
   
@@ -326,7 +337,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
@@ -360,6 +371,92 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating a log file
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating a log file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#excluding-sections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Excluding sections
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -645,6 +742,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#excluding-sections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Excluding sections
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -661,7 +777,7 @@
 
 
 <h1 id="creating-a-log-file">Creating a log file</h1>
-<p>To create a log file, open the <strong>Create log file</strong> button in and select a folder containing either <code>.RAW</code> or <code>.mzML</code> files.</p>
+<p>Click <strong>Create Log File</strong> and select a folder containing Thermo RAW or mzML files. </p>
 <p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="../../img/getting-started/createlogfile.png" data-desc-position="bottom"><img alt="Create log file" src="../../img/getting-started/createlogfile.png" width="200px"></a></p>
 <p>The log file tells DIP_IT which files should be loaded and how they should be interpreted. Each entry should describe:</p>
 <table>
@@ -673,7 +789,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>file_dir</code></td>
+<td><code>file.dir</code></td>
 <td>Full path to the <code>.mzML</code> or <code>.RAW</code> file</td>
 </tr>
 <tr>
@@ -684,11 +800,17 @@
 <td><code>class</code></td>
 <td>Class label, such as <code>sample</code>, <code>blank</code>, or <code>qc</code></td>
 </tr>
+<tr>
+<td><code>include</code></td>
+<td>Keep <code>x</code> to include the sample or section. Clear the cell to exclude it.</td>
+</tr>
 </tbody>
 </table>
-<p>The application automatically fills the <code>file_dir</code> and <code>sample</code> entries based on the file path and file name.</p>
-<p>For sequential experiments, each row usually corresponds to one file. For continuous experiments, one file can contain several sections. In that case, DIP_IT can detect the sections based on their injection time and expand the log file information so each detected section receives a sample name and class row.</p>
-<p>Common class labels are:</p>
+<p>The application automatically fills the <code>file.dir</code> and <code>sample</code> entries based on the file path and file name.</p>
+<p>For sequential experiments, each row usually corresponds to one file. In continuous experiments, one file can contain several samples. DIP_IT detects those sections from the MS1 total ion current (TIC). The generated log has one row per detected section. See <a href="../../documentation-of-features-and-settings/sectiondefinition/">Section Definition</a> for automatic settings and manual time ranges.</p>
+<h2 id="excluding-sections">Excluding sections</h2>
+<p>If wanted, samples can be excluded from data analysis. To do so, clear the section's <code>include</code> cell by leaving it blank, save the CSV, reload the log, and run <strong>Find Peaks</strong> again. The rows need to be kept in place so the remaining labels still match the correct sections. Excluded sections cannot introduce features during peak finding and are omitted from sample selection, Data Analysis, and feature-table exports, including S/N and MetaboAnalyst. The original acquisition file is not changed. Older logs without an <code>include</code> column include every row.</p>
+<p>DIP_IT supports the following class labels:</p>
 <table>
 <thead>
 <tr>
@@ -699,7 +821,7 @@
 <tbody>
 <tr>
 <td><code>sample</code></td>
-<td>Biological or experimental sample</td>
+<td>Biological or experimental sample. Can have any name, except for blank and qc</td>
 </tr>
 <tr>
 <td><code>blank</code></td>
@@ -711,8 +833,8 @@
 </tr>
 </tbody>
 </table>
-<p>Class labels are important because many filters use them differently. For example, blank filters use rows labelled <code>blank</code>, and QC CV filtering uses rows labelled <code>qc</code>. Any class name that's not not QC or blank will be considered as a sample. Grouping samples under the same class name allows for statistical analysis such as ANOVA between different groups.</p>
-<p>Once a log file has been created, it will be automatically opened using the default software installed for reading .CSV or .xslx files. Lastly, you need to annotate the classes different sections or files manually. An example log file is shown below:</p>
+<p>Class labels are important because many filters use them differently. For example, blank filters use rows labelled <code>blank</code>, and QC CV filtering uses rows labelled <code>qc</code>. Use a shared class name, such as <code>control</code> or <code>treated</code>, for samples you want to compare as a group.</p>
+<p>After creating the log, fill in the sample names and class labels and save the CSV. An example log is shown below:</p>
 <p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="../../img/getting-started/examplelogfile.png" data-desc-position="bottom"><img alt="Log file" src="../../img/getting-started/examplelogfile.png" width="1000px"></a></p>
 
 
